@@ -1,0 +1,10 @@
+{
+  "brand": "Arhan Rafting Cisadane",
+  "csPassword": "ganti-password-cs",
+  "adminPassword": "ganti-password-owner",
+  "guide": 170000, "boat": 250000, "pump": 15000, "porter": 20000,
+  "meal": 35000, "snack": 20000, "trans": 100000, "transCap": 6,
+  "cap": 6, "margin": 35, "round": 5000, "minPax": 4, "dp": 30,
+  "rek": "BCA 1234567890 a.n. Nama Pemilik",
+  "incl": "Pemandu/skipper profesional, perahu karet + dayung, helm & pelampung, makan siang, kelapa muda + snack, transport lokal"
+}
