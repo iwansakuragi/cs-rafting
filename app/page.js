@@ -5,6 +5,7 @@ import { makeCalc, rp, MAXPAX } from "../lib/pricing.mjs";
 import { templates, NAMES } from "../lib/templates.mjs";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const FIELDS = [["guide", "Pemandu / perahu"], ["boat", "Sewa perahu / perahu"], ["pump", "Pompa / perahu"], ["porter", "Porter / perahu"], ["meal", "Makan / pax"], ["snack", "Kelapa + snack / pax"], ["trans", "Transport lokal / unit"], ["transCap", "Muat / unit (pax)"], ["cap", "Kapasitas perahu"], ["margin", "Margin %"], ["round", "Pembulatan /pax"], ["minPax", "Minimal pax"], ["dp", "DP %"]];
 async function login(pw) {
   const e = await (await fetch(`${BASE}/config.enc.json`, { cache: "no-store" })).json();
   for (const role of ["admin", "cs"]) {
@@ -34,9 +35,10 @@ function Login({ onOk }) {
   return (
     <main className="min-h-screen grid place-items-center p-4">
       <form onSubmit={go} className="card w-full max-w-sm">
-        <div className="text-3xl mb-1">🛶</div>
-        <h1 className="text-xl font-bold">CS Tools Rafting</h1>
-        <p className="text-sm text-mu mb-2">Masuk untuk membuka kalkulator harga.</p>
+        <img src={`${BASE}/logo.jpg`} width="52" height="52" alt="MizzApp" className="rounded-xl mb-2" />
+        <h1 className="text-2xl font-bold">MizzSales</h1>
+        <p className="text-xs text-mu">Rafting Edition · by MizzApp</p>
+        <p className="text-sm text-mu my-2">Hitung cepat. Closing tepat.</p>
         <input className="inp" type="password" autoFocus placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} />
         {err && <p className="text-sm mt-2 text-red-500">{err}</p>}
         <button disabled={busy || !pw} className="btn w-full mt-3 !bg-pr text-white font-semibold disabled:opacity-50">{busy ? "Memeriksa…" : "Masuk"}</button>
@@ -56,13 +58,16 @@ function Tool({ s, out }) {
   const calc = useMemo(() => makeCalc(cfg), [cfg]);
   const p = Math.min(MAXPAX, Math.max(1, pax || 1)), c = calc(p);
   const text = templates(c, cfg, f, calc)[tab];
+  const reset = () => { setOv({}); try { localStorage.removeItem("ov"); } catch {} };
+  const copyNew = () => navigator.clipboard.writeText(JSON.stringify(Object.fromEntries(FIELDS.map(([k]) => [k, cfg[k]])), null, 2)).then(() => setMsg("Angka simulasi tersalin ✓"));
+  const sim = admin && Object.keys(ov).length > 0;
   const setO = (k, v) => { const n = { ...ov, [k]: Number(v) }; setOv(n); try { localStorage.setItem("ov", JSON.stringify(n)); } catch {} };
   const ff = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }), className: "inp" });
   const showInt = admin && !hide;
   return (
     <div className="max-w-5xl mx-auto p-3">
       <header className="flex justify-between items-center mb-3">
-        <h1 className="text-lg font-bold">🛶 {cfg.brand}</h1>
+        <div className="flex items-center gap-2"><img src={`${BASE}/logo.jpg`} width="32" height="32" alt="" className="rounded-lg" /><div><h1 className="text-base font-bold leading-tight">{cfg.brand}</h1><div className="text-[11px] text-mu">MizzSales{admin ? " · Admin" : ""}</div></div></div>
         <div className="flex gap-2">
           {admin && <button className="btn" onClick={() => setHide(!hide)}>👁 HPP</button>}
           <button className="btn" onClick={out}>Keluar</button>
@@ -88,6 +93,7 @@ function Tool({ s, out }) {
           </div>
           <div className="card">
             <div className="h2">Harga</div>
+            {sim && <p className="text-xs text-amber-600 mb-2">🧪 Mode simulasi aktif: angka berbeda dari data resmi.</p>}
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-pr2 rounded-lg p-2"><small className="text-mu">Harga / pax</small><div className="text-2xl font-bold">{rp(c.pp)}</div></div>
               <div className="bg-pr2 rounded-lg p-2"><small className="text-mu">Total</small><div className="text-2xl font-bold">{rp(c.tot)}</div></div>
@@ -100,13 +106,17 @@ function Tool({ s, out }) {
           </div>
           {showInt && (
             <div className="card">
-              <div className="h2">Atur cepat (tersimpan di browser ini)</div>
-              <div className="grid grid-cols-3 gap-2">
-                {[["margin", "Margin %"], ["minPax", "Min pax"], ["dp", "DP %"]].map(([k, l]) => (
+              <div className="h2">🧪 Simulasi HPP {sim && <span className="text-amber-600">· aktif</span>}</div>
+              <div className="grid grid-cols-2 gap-2">
+                {FIELDS.map(([k, l]) => (
                   <div key={k}><label className="lbl">{l}</label><input className="inp" type="number" value={cfg[k]} onChange={(e) => setO(k, e.target.value)} /></div>
                 ))}
               </div>
-              <p className="text-xs text-mu mt-2">Perubahan HPP/komponen: edit config.private.json lalu jalankan npm run encrypt.</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <button className="btn" onClick={reset}>↺ Reset ke angka resmi</button>
+                <button className="btn" onClick={copyNew}>📋 Salin angka baru</button>
+              </div>
+              <p className="text-xs text-mu mt-2">Simulasi hanya tersimpan di browser ini dan tidak mengubah data resmi. Untuk menjadikannya resmi, kirim angka baru ke developer MizzApp.</p>
             </div>
           )}
         </div>
@@ -133,6 +143,7 @@ function Tool({ s, out }) {
           </div>
         </div>
       </div>
+    <p className="text-center text-xs text-mu mt-4">MizzSales · MizzApp by PT Mawa Alwafa Persada</p>
     </div>
   );
 }
